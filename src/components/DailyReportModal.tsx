@@ -13,6 +13,8 @@ import {
 } from '../utils/timeFormat';
 import { useAuth } from '../contexts/AuthContext';
 import { syncDailyReportToCloud, getDateString } from '../services/firestoreSync';
+import { ResponsiveModal } from './ui/ResponsiveModal';
+import { useViewportBounds } from '../hooks/useViewportBounds';
 
 interface DailyReportModalProps {
   isOpen: boolean;
@@ -31,6 +33,7 @@ export const DailyReportModal: React.FC<DailyReportModalProps> = ({
   activeTask,
   onOpenReportEditor,
 }) => {
+  const viewport = useViewportBounds();
   const { user, userProfile, workerDisplayName } = useAuth();
   const [syncedToAdmin, setSyncedToAdmin] = useState(false);
   const [reportPeriod, setReportPeriod] = useState<TimeFilterPeriod>('today');
@@ -119,75 +122,83 @@ export const DailyReportModal: React.FC<DailyReportModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col max-h-[92vh]">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-linear-to-r from-slate-50 to-blue-50/40">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                業務出力・日報テキスト生成
-              </h3>
-              <p className="text-xs text-slate-500">
-                5桁番号・時間・内容を順に時系列出力
-              </p>
-            </div>
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-3xl"
+      backdropClassName="bg-slate-900/50 backdrop-blur-xs"
+      closeOnBackdropClick={true}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-100 bg-linear-to-r from-slate-50 to-blue-50/40 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+            <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div className="flex items-center gap-2">
-            {onOpenReportEditor && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenReportEditor();
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors cursor-pointer"
-              >
-                <FileEdit className="w-3.5 h-3.5" />
-                <span>時系列訂正ページを開く</span>
-              </button>
-            )}
-            <button
-              onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+              業務出力・日報テキスト生成
+            </h3>
+            <p className="text-[11px] sm:text-xs text-slate-500 truncate">
+              5桁番号・時間・内容を順に時系列出力
+            </p>
           </div>
         </div>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onOpenReportEditor && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenReportEditor();
+              }}
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <FileEdit className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">訂正</span>
+              <span className="hidden sm:inline">時系列訂正ページを開く</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="閉じる"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
 
-        {/* Content */}
-        <div className="p-5 sm:p-6 space-y-4 flex-1 overflow-y-auto">
-          {/* Format Mode Switcher Tabs */}
-          <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
-            <button
-              type="button"
-              onClick={() => setOutputMode('chronological')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                outputMode === 'chronological'
-                  ? 'bg-white text-blue-700 shadow-xs border border-blue-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <ListOrdered className="w-4 h-4" />
-              <span>時系列出力（指定5桁番号・時間・内容）</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setOutputMode('report')}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                outputMode === 'report'
-                  ? 'bg-white text-blue-700 shadow-xs border border-blue-200'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>業務日報フォーマット（実働内訳＋時系列）</span>
-            </button>
-          </div>
+      {/* Content */}
+      <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 flex-1 min-h-0 overflow-y-auto">
+        {/* Format Mode Switcher Tabs */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button
+            type="button"
+            onClick={() => setOutputMode('chronological')}
+            className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              outputMode === 'chronological'
+                ? 'bg-white text-blue-700 shadow-xs border border-blue-200'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <ListOrdered className="w-4 h-4 shrink-0" />
+            <span>時系列出力（5桁番号・時間・内容）</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setOutputMode('report')}
+            className={`flex-1 flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              outputMode === 'report'
+                ? 'bg-white text-blue-700 shadow-xs border border-blue-200'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <FileText className="w-4 h-4 shrink-0" />
+            <span>業務日報（実働内訳＋時系列）</span>
+          </button>
+        </div>
 
           {/* Period selector */}
           <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
@@ -236,21 +247,19 @@ export const DailyReportModal: React.FC<DailyReportModalProps> = ({
             <textarea
               readOnly
               value={activeText}
-              rows={14}
-              className="w-full text-xs p-3.5 bg-slate-950 text-slate-100 rounded-xl font-mono leading-relaxed focus:outline-none border border-slate-800 selection:bg-blue-600 select-all"
+              rows={viewport.isShortScreen ? 7 : viewport.isMobile ? 10 : 14}
+              className="w-full text-xs p-3 sm:p-3.5 bg-slate-950 text-slate-100 rounded-xl font-mono leading-relaxed focus:outline-none border border-slate-800 selection:bg-blue-600 select-all"
             />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="text-xs text-slate-500 min-h-[20px]">
-            {copied && (
-              <span className="text-emerald-600 font-bold flex items-center gap-1.5 animate-in fade-in">
-                <Check className="w-4 h-4" /> クリップボードにコピーしました！
-              </span>
-            )}
-          </div>
+        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+          {copied && (
+            <div className="text-xs text-emerald-600 font-bold flex items-center gap-1.5 animate-in fade-in w-full sm:w-auto">
+              <Check className="w-4 h-4 shrink-0" /> クリップボードにコピーしました！
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
             <button
@@ -303,7 +312,7 @@ export const DailyReportModal: React.FC<DailyReportModalProps> = ({
             </a>
             <button
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-xs cursor-pointer active:scale-95"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-xs cursor-pointer active:scale-95 whitespace-nowrap"
             >
               {copied ? (
                 <>
@@ -319,7 +328,6 @@ export const DailyReportModal: React.FC<DailyReportModalProps> = ({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </ResponsiveModal>
   );
 };

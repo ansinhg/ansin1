@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Clock,
   Search,
@@ -30,6 +30,7 @@ import {
   copyToClipboard,
 } from '../utils/timeFormat';
 import { LocationMapModal } from './LocationMapModal';
+import { SmartPopover } from './ui/SmartPopover';
 
 interface LogTimelineProps {
   logs: TimeLog[];
@@ -65,10 +66,16 @@ export const LogTimeline: React.FC<LogTimelineProps> = ({
   const [onlyMovingLogs, setOnlyMovingLogs] = useState(false);
   const [sortAscending, setSortAscending] = useState(true);
   const [mapPreviewLog, setMapPreviewLog] = useState<TimeLog | null>(null);
+  const reassignAnchorRef = useRef<HTMLElement | null>(null);
 
   const categoryMap = useMemo(() => {
     return new Map(categories.map((c) => [c.id, c]));
   }, [categories]);
+
+  const reassigningLog = useMemo(() => {
+    if (!reassigningLogId) return null;
+    return logs.find((l) => l.id === reassigningLogId) || null;
+  }, [logs, reassigningLogId]);
 
   // Count unclassified (other) logs
   const unclassifiedLogsCount = useMemo(() => {
@@ -137,7 +144,7 @@ export const LogTimeline: React.FC<LogTimelineProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
       {/* Top Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
@@ -298,7 +305,7 @@ export const LogTimeline: React.FC<LogTimelineProps> = ({
           <select
             value={selectedCatId}
             onChange={(e) => setSelectedCatId(e.target.value)}
-            className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium cursor-pointer"
+            className="max-w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium cursor-pointer"
           >
             <option value="all">全分野 ({logs.length})</option>
             {categories.map((c) => {
@@ -311,21 +318,21 @@ export const LogTimeline: React.FC<LogTimelineProps> = ({
             })}
           </select>
 
-          <div className="relative">
+          <div className="relative flex-1 min-w-[140px] sm:flex-initial sm:w-44">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="作業・メモ検索..."
-              className="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 w-32 sm:w-44"
+              className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
         </div>
       </div>
 
       {/* Table Container */}
-      <div className="overflow-x-auto -mx-5 sm:-mx-6 border-y border-slate-100">
+      <div className="overflow-x-auto -mx-4 sm:-mx-6 border-y border-slate-100">
         <div className="inline-block min-w-full align-middle">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
             <thead>
@@ -382,58 +389,23 @@ export const LogTimeline: React.FC<LogTimelineProps> = ({
                       </div>
                     </td>
 
-                    {/* Category with Reassignment Popover for "other" */}
+                    {/* Category with Reassignment Popover */}
                     <td className="py-3 px-3 whitespace-nowrap">
-                      <div className="relative inline-block">
+                      <div className="inline-block">
                         {isOther ? (
-                          <div className="relative">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setReassigningLogId(isReassigning ? null : log.id)
-                              }
-                              className="inline-flex items-center gap-1.5 px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-md font-bold text-xs border border-amber-300 shadow-2xs transition-colors cursor-pointer"
-                              title="未分類です。クリックしてカテゴリを割り振れます"
-                            >
-                              <AlertTriangle className="w-3 h-3 text-amber-600" />
-                              <span>その他 (割り振る)</span>
-                              <ChevronDown className="w-3 h-3" />
-                            </button>
-
-                            {/* Dropdown for quick category assignment */}
-                            {isReassigning && (
-                              <div className="absolute left-0 top-full mt-1.5 z-40 bg-white rounded-xl border border-slate-200 shadow-xl p-2 w-56 space-y-1 animate-in fade-in zoom-in-95">
-                                <div className="text-[11px] font-bold text-slate-500 px-2 py-1 border-b border-slate-100">
-                                  カテゴリを選択して割り振る
-                                </div>
-                                <div className="max-h-56 overflow-y-auto space-y-0.5">
-                                  {categories
-                                    .filter((c) => c.id !== 'other')
-                                    .map((c) => (
-                                      <button
-                                        key={c.id}
-                                        type="button"
-                                        onClick={() => {
-                                          if (onReassignCategory) {
-                                            onReassignCategory(log.id, c.id);
-                                          }
-                                          setReassigningLogId(null);
-                                        }}
-                                        className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-left rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                                      >
-                                        <span
-                                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                                          style={{ backgroundColor: c.color }}
-                                        />
-                                        <span className="font-semibold text-slate-800">
-                                          {c.name}
-                                        </span>
-                                      </button>
-                                    ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              reassignAnchorRef.current = e.currentTarget;
+                              setReassigningLogId(isReassigning ? null : log.id);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-md font-bold text-xs border border-amber-300 shadow-2xs transition-colors cursor-pointer"
+                            title="未分類です。クリックしてカテゴリを割り振れます"
+                          >
+                            <AlertTriangle className="w-3 h-3 text-amber-600" />
+                            <span>その他 (割り振る)</span>
+                            <ChevronDown className="w-3 h-3" />
+                          </button>
                         ) : (
                           <div className="flex items-center gap-1.5">
                             <span
@@ -443,48 +415,17 @@ export const LogTimeline: React.FC<LogTimelineProps> = ({
                             <span className="font-semibold text-slate-700">
                               {cat?.name || '未分類'}
                             </span>
-                            {/* Change button for any category */}
                             <button
                               type="button"
-                              onClick={() =>
-                                setReassigningLogId(isReassigning ? null : log.id)
-                              }
-                              className="text-slate-400 hover:text-slate-600 p-0.5"
+                              onClick={(e) => {
+                                reassignAnchorRef.current = e.currentTarget;
+                                setReassigningLogId(isReassigning ? null : log.id);
+                              }}
+                              className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                               title="カテゴリを変更"
                             >
                               <ChevronDown className="w-3 h-3" />
                             </button>
-
-                            {isReassigning && (
-                              <div className="absolute left-0 top-full mt-1.5 z-40 bg-white rounded-xl border border-slate-200 shadow-xl p-2 w-56 space-y-1 animate-in fade-in zoom-in-95">
-                                <div className="text-[11px] font-bold text-slate-500 px-2 py-1 border-b border-slate-100">
-                                  カテゴリを変更
-                                </div>
-                                <div className="max-h-56 overflow-y-auto space-y-0.5">
-                                  {categories.map((c) => (
-                                    <button
-                                      key={c.id}
-                                      type="button"
-                                      onClick={() => {
-                                        if (onReassignCategory) {
-                                          onReassignCategory(log.id, c.id);
-                                        }
-                                        setReassigningLogId(null);
-                                      }}
-                                      className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-left rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                                    >
-                                      <span
-                                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                                        style={{ backgroundColor: c.color }}
-                                      />
-                                      <span className="font-semibold text-slate-800">
-                                        {c.name}
-                                      </span>
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
                           </div>
                         )}
                       </div>
@@ -667,6 +608,56 @@ export const LogTimeline: React.FC<LogTimelineProps> = ({
           </span>
         </div>
       </div>
+
+      <SmartPopover
+        isOpen={Boolean(reassigningLog)}
+        anchorRef={reassignAnchorRef}
+        onClose={() => setReassigningLogId(null)}
+        preferredWidth={236}
+        preferredMaxHeight={280}
+        className="p-2 space-y-1"
+      >
+        {reassigningLog && (() => {
+          const reassignCat = categoryMap.get(reassigningLog.categoryId);
+          const reassignIsOther = reassigningLog.categoryId === 'other' || !reassignCat;
+          const options = reassignIsOther
+            ? categories.filter((c) => c.id !== 'other')
+            : categories;
+
+          return (
+            <>
+              <div className="text-[11px] font-bold text-slate-500 px-2 py-1 border-b border-slate-100">
+                {reassignIsOther ? 'カテゴリを選択して割り振る' : 'カテゴリを変更'}
+              </div>
+              <div className="space-y-0.5">
+                {options.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      if (onReassignCategory) {
+                        onReassignCategory(reassigningLog.id, c.id);
+                      }
+                      setReassigningLogId(null);
+                    }}
+                    className={`w-full flex items-center gap-2 px-2 py-1.5 text-xs text-left rounded-lg transition-colors cursor-pointer ${
+                      reassigningLog.categoryId === c.id
+                        ? 'bg-blue-50 text-blue-800'
+                        : 'hover:bg-slate-100 text-slate-800'
+                    }`}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: c.color }}
+                    />
+                    <span className="font-semibold">{c.name}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          );
+        })()}
+      </SmartPopover>
 
       <LocationMapModal
         isOpen={!!mapPreviewLog}

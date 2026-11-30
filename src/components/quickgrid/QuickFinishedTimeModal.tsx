@@ -6,6 +6,7 @@ import {
   formatWorkNumber5,
   formatOutputWorkNumber,
 } from '../../utils/timeFormat';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 export interface PendingFinishedTask {
   categoryId: string;
@@ -58,31 +59,38 @@ export const QuickFinishedTimeModal: React.FC<QuickFinishedTimeModalProps> = ({
   if (!pendingTask) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-150 p-5 space-y-4">
-        <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-              <Clock className="w-5 h-5 text-emerald-700" />
-            </div>
-            <div>
-              <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                作業時間の確認・入力
-              </h4>
-              <p className="text-[11px] text-slate-500">
-                いつから開始したか、または大体の経過時間を指定
-              </p>
-            </div>
+    <ResponsiveModal
+      isOpen={Boolean(pendingTask)}
+      onClose={onClose}
+      maxWidthClass="max-w-md"
+      closeOnBackdropClick={true}
+    >
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-100 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5 text-emerald-700" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
-            title="閉じる"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="min-w-0">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+              作業時間の確認・入力
+            </h4>
+            <p className="text-[11px] text-slate-500 truncate">
+              いつから開始したか、または大体の経過時間を指定
+            </p>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
+          title="閉じる"
+          aria-label="閉じる"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
 
         {/* Selected Task Summary Card */}
         <div className="p-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl space-y-1.5">
@@ -136,7 +144,7 @@ export const QuickFinishedTimeModal: React.FC<QuickFinishedTimeModalProps> = ({
                   className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 focus:bg-white focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
                 <div>
                   <label className="text-[10px] font-bold text-slate-600 block mb-0.5">
                     所属分野
@@ -200,9 +208,9 @@ export const QuickFinishedTimeModal: React.FC<QuickFinishedTimeModalProps> = ({
             </div>
           )}
 
-          <div className="text-[11px] text-slate-500 flex items-center justify-between pt-0.5">
-            <span>場所: {pendingTask.location || fallbackLocation || '指定なし'}</span>
-            <span>完了: {formatTimeShort(Date.now())} (今)</span>
+          <div className="text-[11px] text-slate-500 flex items-center justify-between flex-wrap gap-1.5 pt-0.5">
+            <span className="truncate max-w-full">場所: {pendingTask.location || fallbackLocation || '指定なし'}</span>
+            <span className="shrink-0">完了: {formatTimeShort(Date.now())} (今)</span>
           </div>
         </div>
 
@@ -271,9 +279,9 @@ export const QuickFinishedTimeModal: React.FC<QuickFinishedTimeModalProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-1.5 pt-1">
+            <div className="flex items-center justify-between flex-wrap gap-1.5 pt-1">
               <span className="text-[11px] text-slate-500 font-medium">微調整:</span>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap">
                 {[-10, -5, +5, +10].map((delta) => (
                   <button
                     key={delta}
@@ -296,14 +304,14 @@ export const QuickFinishedTimeModal: React.FC<QuickFinishedTimeModalProps> = ({
               <label className="text-xs font-bold text-slate-700 block">
                 作業開始時刻（いつから）
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center flex-wrap gap-2">
                 <input
                   type="time"
                   value={customStartTimeStr}
                   onChange={(e) => onStartTimeChange(e.target.value)}
-                  className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-base font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 flex-1 shadow-2xs"
+                  className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-base font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 flex-1 min-w-[130px] shadow-2xs"
                 />
-                <span className="text-xs font-bold text-slate-500">〜 今 ({formatTimeShort(Date.now())})</span>
+                <span className="text-xs font-bold text-slate-500 shrink-0">〜 今 ({formatTimeShort(Date.now())})</span>
               </div>
               <div className="text-[11px] text-slate-500">
                 計算された作業時間: <strong className="text-emerald-700 font-mono font-bold">{selectedDurationMinutes}分間</strong>
@@ -326,25 +334,26 @@ export const QuickFinishedTimeModal: React.FC<QuickFinishedTimeModalProps> = ({
           </div>
         )}
 
-        {/* Modal Actions */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            キャンセル
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Check className="w-4 h-4" />
-            <span>この時間（{selectedDurationMinutes}分間）で完了打刻</span>
-          </button>
-        </div>
       </div>
-    </div>
+
+      {/* Modal Actions */}
+      <div className="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
+        >
+          キャンセル
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          className="flex-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer min-w-0"
+        >
+          <Check className="w-4 h-4 shrink-0" />
+          <span className="truncate">この時間（{selectedDurationMinutes}分間）で完了打刻</span>
+        </button>
+      </div>
+    </ResponsiveModal>
   );
 };

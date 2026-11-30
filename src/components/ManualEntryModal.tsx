@@ -4,6 +4,7 @@ import { Category, TaskPreset, TimeLog, LocationItem } from '../types';
 import { formatDurationJP, sortCategoriesForDate, formatWorkNumber5, formatOutputWorkNumber, calculateCategoryBaselineRate, PRIMARY_QUICK_CODES } from '../utils/timeFormat';
 import { classifyTaskText } from '../utils/textClassifier';
 import { acquireCurrentCoords, reverseGeocodeLocation } from '../utils/gpsTracker';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface ManualEntryModalProps {
   isOpen: boolean;
@@ -208,21 +209,28 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
   const categoryPresets = presets.filter((p) => p.categoryId === categoryId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/40 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 transform scale-[0.75] origin-center my-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
-          <h3 className="text-base font-bold text-slate-900">
-            {editingLog ? '作業記録の編集' : '作業記録の手動追加'}
-          </h3>
-          <button
-            onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-lg"
+      backdropClassName="bg-slate-900/40 backdrop-blur-xs"
+      closeOnBackdropClick={true}
+    >
+      <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 shrink-0 gap-2">
+        <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+          {editingLog ? '作業記録の編集' : '作業記録の手動追加'}
+        </h3>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
+          aria-label="閉じる"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
+      <form id="manual-entry-form" onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
           {/* Date */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -240,7 +248,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
           </div>
 
           {/* Time range */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
                 開始時刻
@@ -299,7 +307,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
             </div>
 
             {motionDetected && (
-              <div className="flex items-center gap-2 pl-6 pt-1 text-[11px] text-slate-500">
+              <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 pl-0 sm:pl-6 pt-1 text-[11px] text-slate-500">
                 <span>稼働率:</span>
                 {[50, 75, 85, 100].map((pct) => (
                   <button
@@ -351,7 +359,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
 
           {/* Task Name & Auto Classification */}
           <div>
-            <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1">
               <label className="text-xs font-semibold text-slate-700">
                 作業内容 (テキスト入力でカテゴリを自動解析)
               </label>
@@ -489,11 +497,11 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
 
           {/* Special Option: 作業番号（5桁・常に編集・指定可能） */}
           <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs">
               <span className="font-bold text-blue-900">
                 作業番号（5桁・数字入力または主要5区分から選択）:
               </span>
-              <span className="text-[11px] font-mono text-blue-800 bg-blue-100 px-1.5 py-0.2 rounded font-bold">
+              <span className="text-[11px] font-mono text-blue-800 bg-blue-100 px-1.5 py-0.5 rounded font-bold shrink-0">
                 No. {formatOutputWorkNumber({ taskName, categoryId, location, memo, workNumber })}
               </span>
             </div>
@@ -618,24 +626,25 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
             />
           </div>
 
-          {/* Submit buttons */}
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
-            >
-              キャンセル
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-xs"
-            >
-              {editingLog ? '更新を保存' : '記録を追加'}
-            </button>
-          </div>
-        </form>
+          </form>
+
+      {/* Fixed Submit footer */}
+      <div className="px-4 sm:px-6 py-3 sm:py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+        >
+          キャンセル
+        </button>
+        <button
+          type="submit"
+          form="manual-entry-form"
+          className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-xs cursor-pointer"
+        >
+          {editingLog ? '更新を保存' : '記録を追加'}
+        </button>
       </div>
-    </div>
+    </ResponsiveModal>
   );
 };

@@ -154,12 +154,12 @@ export const MovingModePanel: React.FC<MovingModePanelProps> = ({
             </select>
           </label>
 
-          <label className="inline-flex items-center gap-1 text-slate-600 font-semibold">
-            <span>到着後の業務:</span>
+          <label className="inline-flex items-center gap-1 text-slate-600 font-semibold max-w-full">
+            <span className="shrink-0">到着後の業務:</span>
             <select
               value={movingDestKey}
               onChange={(e) => onChangeDestKey(e.target.value)}
-              className="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-bold text-slate-800 cursor-pointer"
+              className="max-w-full min-w-0 px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[11px] font-bold text-slate-800 cursor-pointer"
             >
               {MOVING_DEST_OPTIONS.map((opt) => (
                 <option key={opt.key} value={opt.key}>
@@ -306,10 +306,10 @@ export const MovingModePanel: React.FC<MovingModePanelProps> = ({
           {(!onlyMovingModeLogs || activeTask.tags?.includes('gps-auto-moving')) &&
             !activeTask.taskName.includes('選択中') &&
             !activeTask.taskName.includes('退勤') && (
-              <div className="flex items-center justify-between gap-2 text-[11px] bg-violet-50 border border-violet-200 text-violet-900 rounded px-2 py-1">
-                <span className="font-bold truncate flex items-center gap-1.5">
-                  <span className="font-mono">{formatTimeShort(activeTask.startTime)}〜</span>
-                  <span className="text-[10px] px-1.5 py-0.2 bg-violet-200 text-violet-900 rounded">
+              <div className="flex items-center justify-between gap-2 text-[11px] bg-violet-50 border border-violet-200 text-violet-900 rounded px-2 py-1 flex-wrap">
+                <div className="font-bold flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span className="font-mono shrink-0">{formatTimeShort(activeTask.startTime)}〜</span>
+                  <span className="text-[10px] px-1.5 py-0.2 bg-violet-200 text-violet-900 rounded shrink-0">
                     {activeTask.tags?.includes('gps-auto-moving') ? '移動モード' : '通常打刻'}
                   </span>
                   <span>{normalizeStayTaskName(activeTask.taskName, activeTask.memo)}</span>
@@ -330,7 +330,7 @@ export const MovingModePanel: React.FC<MovingModePanelProps> = ({
                       <span>{activeTask.location.replace(/^📍/, '')}</span>
                     </button>
                   )}
-                </span>
+                </div>
                 <span className="text-[10px] font-bold px-1.5 py-0.2 bg-violet-200 text-violet-900 rounded shrink-0">
                   計測中
                 </span>

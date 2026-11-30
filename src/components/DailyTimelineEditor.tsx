@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Calendar,
   ChevronLeft,
@@ -36,6 +36,7 @@ import {
 } from '../utils/timeFormat';
 import { classifyTaskText } from '../utils/textClassifier';
 import { LocationMapModal } from './LocationMapModal';
+import { SmartPopover } from './ui/SmartPopover';
 
 interface DailyTimelineEditorProps {
   logs: TimeLog[];
@@ -66,6 +67,7 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
   const [reassigningCardId, setReassigningCardId] = useState<string | null>(null);
   const [autoClassifyEdit, setAutoClassifyEdit] = useState<boolean>(true);
   const [mapTargetLog, setMapTargetLog] = useState<TimeLog | null>(null);
+  const reassignCardAnchorRef = useRef<HTMLElement | null>(null);
 
   // Edit form states
   const [editStartTimeStr, setEditStartTimeStr] = useState<string>('09:00');
@@ -81,6 +83,11 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
   const categoryMap = useMemo(() => {
     return new Map(categories.map((c) => [c.id, c]));
   }, [categories]);
+
+  const reassigningCardLog = useMemo(() => {
+    if (!reassigningCardId) return null;
+    return logs.find((l) => l.id === reassigningCardId) || null;
+  }, [logs, reassigningCardId]);
 
   // Unique list of dates present in logs for quick pill navigation
   const availableDates = useMemo(() => {
@@ -384,7 +391,7 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
           </div>
 
           {/* Right: Actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={startNewLog}
@@ -596,7 +603,7 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
               {/* Start Time */}
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-600 block">開始時刻</label>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap">
                   <input
                     type="time"
                     value={editStartTimeStr}
@@ -630,7 +637,7 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
               {/* End Time */}
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-slate-600 block">終了時刻</label>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 flex-wrap">
                   <input
                     type="time"
                     value={editEndTimeStr}
@@ -866,7 +873,7 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
 
       {/* Chronological Detailed Timeline List */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-bold text-slate-900 tracking-tight">
               時系列詳細結果 ({dayLogs.length}件)
@@ -1029,12 +1036,13 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
                           <div className="flex items-center gap-2 flex-wrap">
                             {/* Category Badge or Reassignment Dropdown for Other */}
                             {log.categoryId === 'other' || !cat ? (
-                              <div className="relative inline-block">
+                              <div className="inline-block">
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    setReassigningCardId(reassigningCardId === log.id ? null : log.id)
-                                  }
+                                  onClick={(e) => {
+                                    reassignCardAnchorRef.current = e.currentTarget;
+                                    setReassigningCardId(reassigningCardId === log.id ? null : log.id);
+                                  }}
                                   className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded font-bold text-[11px] border border-amber-300 cursor-pointer shadow-2xs transition-colors"
                                   title="未分類です。カテゴリを割り振れます"
                                 >
@@ -1042,39 +1050,6 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
                                   <span>その他 (割り振る)</span>
                                   <ChevronDown className="w-2.5 h-2.5" />
                                 </button>
-
-                                {reassigningCardId === log.id && (
-                                  <div className="absolute left-0 top-full mt-1 z-40 bg-white rounded-xl border border-slate-200 shadow-xl p-2 w-52 space-y-1 animate-in fade-in zoom-in-95">
-                                    <div className="text-[10px] font-bold text-slate-500 px-2 py-0.5 border-b border-slate-100">
-                                      カテゴリを選択して割り振る
-                                    </div>
-                                    <div className="max-h-48 overflow-y-auto space-y-0.5">
-                                      {categories
-                                        .filter((c) => c.id !== 'other')
-                                        .map((c) => (
-                                          <button
-                                            key={c.id}
-                                            type="button"
-                                            onClick={() => {
-                                              if (onReassignCategory) {
-                                                onReassignCategory(log.id, c.id);
-                                              }
-                                              setReassigningCardId(null);
-                                            }}
-                                            className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-left rounded hover:bg-slate-100 transition-colors cursor-pointer"
-                                          >
-                                            <span
-                                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                                              style={{ backgroundColor: c.color }}
-                                            />
-                                            <span className="font-semibold text-slate-800">
-                                              {c.name}
-                                            </span>
-                                          </button>
-                                        ))}
-                                    </div>
-                                  </div>
-                                )}
                               </div>
                             ) : (
                               <>
@@ -1168,7 +1143,7 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
 
                   {/* Visual Gap Notice between tasks if > 0 or overlap */}
                   {gapMinutes !== 0 && nextLog && (
-                    <div className="px-4 py-1 bg-slate-50 text-[10px] font-mono flex items-center justify-between border-t border-b border-dashed border-slate-200">
+                    <div className="px-4 py-1.5 bg-slate-50 text-[10px] font-mono flex flex-wrap items-center justify-between gap-2 border-t border-b border-dashed border-slate-200">
                       {gapMinutes > 0 ? (
                         <span className="text-slate-500">
                           ⏱ 空き時間: {gapMinutes}分（次の作業 {formatTimeShort(nextLog.startTime)} まで）
@@ -1207,6 +1182,46 @@ export const DailyTimelineEditor: React.FC<DailyTimelineEditorProps> = ({
           </div>
         )}
       </div>
+
+      <SmartPopover
+        isOpen={Boolean(reassigningCardLog)}
+        anchorRef={reassignCardAnchorRef}
+        onClose={() => setReassigningCardId(null)}
+        preferredWidth={232}
+        preferredMaxHeight={280}
+        className="p-2 space-y-1"
+      >
+        {reassigningCardLog && (
+          <>
+            <div className="text-[10px] font-bold text-slate-500 px-2 py-0.5 border-b border-slate-100">
+              カテゴリを選択して割り振る
+            </div>
+            <div className="space-y-0.5">
+              {categories
+                .filter((c) => c.id !== 'other')
+                .map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      if (onReassignCategory) {
+                        onReassignCategory(reassigningCardLog.id, c.id);
+                      }
+                      setReassigningCardId(null);
+                    }}
+                    className="w-full flex items-center gap-2 px-2 py-1.5 text-xs text-left rounded hover:bg-slate-100 transition-colors cursor-pointer"
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: c.color }}
+                    />
+                    <span className="font-semibold text-slate-800">{c.name}</span>
+                  </button>
+                ))}
+            </div>
+          </>
+        )}
+      </SmartPopover>
 
       <LocationMapModal
         isOpen={Boolean(mapTargetLog)}

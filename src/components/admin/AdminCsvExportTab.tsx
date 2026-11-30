@@ -321,18 +321,18 @@ export const AdminCsvExportTab: React.FC<AdminCsvExportTabProps> = ({
             <label className="text-[11px] font-bold text-slate-600 block">
               開始日時（From）
             </label>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center gap-1.5">
               <input
                 type="date"
                 value={csvStartDate}
                 onChange={(e) => setCsvStartDate(e.target.value)}
-                className="flex-1 px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
+                className="flex-1 min-w-0 px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
               />
               <input
                 type="time"
                 value={csvStartTime}
                 onChange={(e) => setCsvStartTime(e.target.value)}
-                className="w-24 px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
+                className="w-full min-[380px]:w-24 px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
               />
             </div>
           </div>
@@ -341,18 +341,18 @@ export const AdminCsvExportTab: React.FC<AdminCsvExportTabProps> = ({
             <label className="text-[11px] font-bold text-slate-600 block">
               終了日時（To）
             </label>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center gap-1.5">
               <input
                 type="date"
                 value={csvEndDate}
                 onChange={(e) => setCsvEndDate(e.target.value)}
-                className="flex-1 px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
+                className="flex-1 min-w-0 px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
               />
               <input
                 type="time"
                 value={csvEndTime}
                 onChange={(e) => setCsvEndTime(e.target.value)}
-                className="w-24 px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
+                className="w-full min-[380px]:w-24 px-2 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-800"
               />
             </div>
           </div>
@@ -404,7 +404,7 @@ export const AdminCsvExportTab: React.FC<AdminCsvExportTabProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleCopyCsv}

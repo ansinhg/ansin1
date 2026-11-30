@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Category, TaskPreset } from '../types';
 import { ConfirmDialog, useConfirmDialog } from './ConfirmDialog';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -215,21 +216,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+    <>
+      <ResponsiveModal
+        isOpen={isOpen}
+        onClose={onClose}
+        maxWidthClass="max-w-2xl"
+        backdropClassName="bg-slate-900/40 backdrop-blur-xs"
+        panelClassName="bg-white rounded-xl border border-slate-200 shadow-xl"
+        closeOnBackdropClick={true}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 shrink-0">
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
               分野・作業プリセットの管理設定
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2">
               項目の長押しで編集、ドラッグ＆ドロップで所属カテゴリーを変更できます
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
+            aria-label="閉じる"
           >
             <X className="w-5 h-5" />
           </button>
@@ -237,17 +247,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {/* Feedback Toast */}
         {feedbackToast && (
-          <div className="px-6 py-2 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1.5 animate-in fade-in">
+          <div className="px-4 sm:px-6 py-2 bg-emerald-50 border-b border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1.5 animate-in fade-in shrink-0">
             <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{feedbackToast}</span>
+            <span className="break-words">{feedbackToast}</span>
           </div>
         )}
 
         {/* Tab switch */}
-        <div className="flex border-b border-slate-200 px-6 bg-slate-50">
+        <div className="flex border-b border-slate-200 px-3 sm:px-6 bg-slate-50 shrink-0 overflow-x-auto">
           <button
+            type="button"
             onClick={() => setActiveTab('presets')}
-            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`py-2.5 sm:py-3 px-3 sm:px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'presets'
                 ? 'border-blue-600 text-blue-700 bg-white'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -256,8 +267,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             作業選択プリセット ({presets.length}件)
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('categories')}
-            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`py-2.5 sm:py-3 px-3 sm:px-4 text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === 'categories'
                 ? 'border-blue-600 text-blue-700 bg-white'
                 : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -268,7 +280,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 flex-1 overflow-y-auto space-y-6 text-xs">
+        <div className="p-4 sm:p-6 flex-1 min-h-0 overflow-y-auto space-y-5 sm:space-y-6 text-xs">
           {activeTab === 'presets' ? (
             <>
               {/* Add new preset form */}
@@ -577,7 +589,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }`}
                       >
                         {/* Category Header Row */}
-                        <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span
                               className="w-4 h-4 rounded-full shrink-0 shadow-xs"
@@ -720,126 +732,137 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 shrink-0">
           <button
+            type="button"
             onClick={onResetDefaults}
             className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 text-xs transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             <span>初期プリセットに戻す</span>
           </button>
 
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer ml-auto"
           >
             完了
           </button>
         </div>
+      </ResponsiveModal>
 
-        {/* Edit Preset Modal (ユーザー要件: 長押しすることで記入などの編集を行えるようにする) */}
+      {/* Edit Preset Modal */}
+      <ResponsiveModal
+        isOpen={Boolean(editingPreset)}
+        onClose={() => setEditingPreset(null)}
+        maxWidthClass="max-w-md"
+        zClass="z-60"
+        panelClassName="bg-white rounded-xl border border-slate-200 shadow-2xl"
+        closeOnBackdropClick={true}
+      >
         {editingPreset && (
-          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-100">
-            <div className="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-md p-5 space-y-4 animate-in zoom-in-95 duration-100">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
-                    <Edit2 className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">作業プリセットの編集</h4>
-                    <p className="text-[11px] text-slate-500">作業名や所属分野カテゴリーを変更できます</p>
-                  </div>
+          <>
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-slate-100 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold shrink-0">
+                  <Edit2 className="w-4 h-4" />
                 </div>
+                <div className="min-w-0">
+                  <h4 className="text-sm font-bold text-slate-900 truncate">作業プリセットの編集</h4>
+                  <p className="text-[11px] text-slate-500 truncate">作業名や所属分野カテゴリーを変更できます</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingPreset(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer shrink-0"
+                aria-label="閉じる"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form id="preset-edit-form" onSubmit={handleSavePresetEdit} className="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto flex-1 min-h-0">
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">作業名</label>
+                <input
+                  type="text"
+                  required
+                  value={editPresetName}
+                  onChange={(e) => setEditPresetName(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  placeholder="作業名を入力"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">
+                  所属分野カテゴリー（ドロップダウンでも変更可能）
+                </label>
+                <select
+                  value={editPresetCatId}
+                  onChange={(e) => setEditPresetCatId(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">目安所要時間</label>
+                <select
+                  value={editPresetDuration}
+                  onChange={(e) => setEditPresetDuration(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="15">15分</option>
+                  <option value="30">30分</option>
+                  <option value="45">45分</option>
+                  <option value="60">60分</option>
+                  <option value="90">90分</option>
+                  <option value="120">120分</option>
+                </select>
+              </div>
+            </form>
+
+            <div className="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs shrink-0">
+              <button
+                type="button"
+                onClick={() => handleDeletePreset(editingPreset.id)}
+                className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg font-bold flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>削除</span>
+              </button>
+
+              <div className="flex items-center gap-2 ml-auto">
                 <button
                   type="button"
                   onClick={() => setEditingPreset(null)}
-                  className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 cursor-pointer"
+                  className="px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg font-bold cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  キャンセル
+                </button>
+                <button
+                  type="submit"
+                  form="preset-edit-form"
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-xs cursor-pointer"
+                >
+                  保存する
                 </button>
               </div>
-
-              <form onSubmit={handleSavePresetEdit} className="space-y-3.5 text-xs">
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">作業名</label>
-                  <input
-                    type="text"
-                    required
-                    value={editPresetName}
-                    onChange={(e) => setEditPresetName(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    placeholder="作業名を入力"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">
-                    所属分野カテゴリー（ドロップダウンでも変更可能）
-                  </label>
-                  <select
-                    value={editPresetCatId}
-                    onChange={(e) => setEditPresetCatId(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">目安所要時間</label>
-                  <select
-                    value={editPresetDuration}
-                    onChange={(e) => setEditPresetDuration(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  >
-                    <option value="15">15分</option>
-                    <option value="30">30分</option>
-                    <option value="45">45分</option>
-                    <option value="60">60分</option>
-                    <option value="90">90分</option>
-                    <option value="120">120分</option>
-                  </select>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => handleDeletePreset(editingPreset.id)}
-                    className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg font-bold flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>削除</span>
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEditingPreset(null)}
-                      className="px-3 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-bold cursor-pointer"
-                    >
-                      キャンセル
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-xs cursor-pointer"
-                    >
-                      保存する
-                    </button>
-                  </div>
-                </div>
-              </form>
             </div>
-          </div>
+          </>
         )}
-      </div>
+      </ResponsiveModal>
 
       <ConfirmDialog {...dialogProps} />
-    </div>
+    </>
   );
 };
 

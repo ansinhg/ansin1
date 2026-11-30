@@ -39,6 +39,8 @@ import { QuickSelectGrid } from './QuickSelectGrid';
 import { LocationMapModal } from './LocationMapModal';
 import { MovingModePanel } from './tracker/MovingModePanel';
 import { TaskSwitchModal } from './tracker/TaskSwitchModal';
+import { SmartPopover } from './ui/SmartPopover';
+import { useViewportBounds } from '../hooks/useViewportBounds';
 import { useDeviceMotionTracker } from '../utils/motionTracker';
 import {
   GpsCoords,
@@ -193,6 +195,17 @@ export const ActiveTracker: React.FC<ActiveTrackerProps> = ({
   const [activeWorkNumDraft, setActiveWorkNumDraft] = useState<string>(
     activeTask.workNumber ? activeTask.workNumber : '11011'
   );
+  const workNumAnchorRef = useRef<HTMLButtonElement>(null);
+  const viewport = useViewportBounds();
+  const horizontalChromePadding = viewport.isCompactMobile ? 88 : 96;
+  const punchButtonSize = Math.round(
+    Math.min(
+      300,
+      Math.max(180, viewport.width - horizontalChromePadding),
+      Math.max(180, Math.round(viewport.height * (viewport.isShortScreen ? 0.48 : 0.42)))
+    )
+  );
+  const isCompactPunch = punchButtonSize < 245;
 
   // ユーザー要件: 場所の記入や5桁数字記入等する際は入力時間とし入力00001として時間を計測し自動反映
   const locationEditStartTime = useRef<number | null>(null);
@@ -563,17 +576,17 @@ export const ActiveTracker: React.FC<ActiveTrackerProps> = ({
   const formattedDate = `${currentTime.getFullYear()}年${currentTime.getMonth() + 1}月${currentTime.getDate()}日 (${weekdays[currentTime.getDay()]})`;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-6">
-      {/* 1. タイム打刻300□ ヘッダー最上部配置 (ユーザー要件: タイム打刻300□をヘッダー最上部に配置を変える / UI性を高める) */}
-      <div className="flex flex-col items-center justify-center p-5 sm:p-7 bg-linear-to-b from-slate-900 via-blue-950 to-slate-900 rounded-3xl border-2 border-blue-400/40 shadow-xl relative overflow-hidden">
+    <div className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-6 shadow-xs space-y-5 sm:space-y-6">
+      {/* 1. タイム打刻 ヘッダー最上部配置 */}
+      <div className="flex flex-col items-center justify-center p-3.5 sm:p-7 bg-linear-to-b from-slate-900 via-blue-950 to-slate-900 rounded-3xl border-2 border-blue-400/40 shadow-xl relative overflow-hidden">
         {/* Subtle radial light effect */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-blue-500/20 via-transparent to-transparent pointer-events-none" />
 
         {/* Top Header metadata strip */}
         <div className="w-full flex items-start justify-between text-blue-200/90 text-xs pb-3.5 border-b border-white/10 mb-4 flex-wrap gap-2 relative z-10">
-          <div className="flex flex-col items-start gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-xs" />
+          <div className="flex flex-col items-start gap-2 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-xs shrink-0" />
               <span className="font-bold text-white tracking-wide">{formattedDate}</span>
               <span className="text-blue-300 font-mono hidden sm:inline">連続タイムスタンプ稼働中</span>
             </div>
@@ -602,16 +615,16 @@ export const ActiveTracker: React.FC<ActiveTrackerProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap max-w-full">
             {punchToast && (
-              <span className="text-emerald-300 font-bold bg-emerald-950/90 px-3 py-1 rounded-lg border border-emerald-500/50 text-xs animate-in fade-in flex items-center gap-1 shadow-xs">
+              <span className="text-emerald-300 font-bold bg-emerald-950/90 px-3 py-1 rounded-lg border border-emerald-500/50 text-xs animate-in fade-in flex items-center gap-1 shadow-xs max-w-full">
                 <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>{punchToast}</span>
+                <span className="break-words">{punchToast}</span>
               </span>
             )}
             <button
               onClick={onFinishDay}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors cursor-pointer border border-white/10"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors cursor-pointer border border-white/10 shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>業務終了・退勤</span>
@@ -623,37 +636,43 @@ export const ActiveTracker: React.FC<ActiveTrackerProps> = ({
         <button
           onClick={handleOpenSwitchModal}
           aria-label="タイム打刻（タップして系統別作業切替）"
-          style={{ width: '300px', height: '300px' }}
-          className="group relative rounded-3xl bg-linear-to-b from-blue-600 via-blue-700 to-indigo-800 text-white p-6 shadow-2xl hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.97] transition-all duration-150 flex flex-col items-center justify-between select-none cursor-pointer border-4 border-blue-400/50 ring-4 ring-blue-500/30 shrink-0"
+          style={{ width: `${punchButtonSize}px`, height: `${punchButtonSize}px` }}
+          className={`group relative rounded-3xl bg-linear-to-b from-blue-600 via-blue-700 to-indigo-800 text-white ${
+            isCompactPunch ? 'p-4' : 'p-6'
+          } shadow-2xl hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.97] transition-all duration-150 flex flex-col items-center justify-between select-none cursor-pointer border-4 border-blue-400/50 ring-4 ring-blue-500/30 shrink-0`}
         >
           {/* Top: Live Clock */}
-          <div className="w-full flex items-center justify-between text-blue-100 text-xs font-mono">
+          <div className="w-full flex items-center justify-between text-blue-100 text-[11px] sm:text-xs font-mono">
             <span className="flex items-center gap-1 font-semibold">
-              <Clock className="w-3.5 h-3.5 text-blue-300" />
+              <Clock className="w-3.5 h-3.5 text-blue-300 shrink-0" />
               <span>現在時刻 JST</span>
             </span>
             <span className="font-bold tracking-wider">{formatTimeWithSeconds(currentTime)}</span>
           </div>
 
           {/* Center */}
-          <div className="flex flex-col items-center justify-center my-auto text-center space-y-2.5">
-            <div className="w-20 h-20 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-xs group-hover:scale-110 group-active:scale-95 transition-transform shadow-inner border border-white/25">
-              <Clock className="w-11 h-11 text-white stroke-[2.2]" />
+          <div className={`flex flex-col items-center justify-center my-auto text-center ${isCompactPunch ? 'space-y-1.5' : 'space-y-2.5'}`}>
+            <div
+              className={`${
+                isCompactPunch ? 'w-14 h-14' : 'w-20 h-20'
+              } rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-xs group-hover:scale-110 group-active:scale-95 transition-transform shadow-inner border border-white/25`}
+            >
+              <Clock className={`${isCompactPunch ? 'w-8 h-8' : 'w-11 h-11'} text-white stroke-[2.2]`} />
             </div>
 
-            <div className="text-4xl font-mono font-black tracking-wider text-white drop-shadow-md">
+            <div className={`${isCompactPunch ? 'text-2xl sm:text-3xl' : 'text-4xl'} font-mono font-black tracking-wider text-white drop-shadow-md`}>
               {formatTimeShort(currentTime)}
             </div>
 
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-100 bg-white/15 px-3.5 py-1 rounded-full backdrop-blur-xs border border-white/20 shadow-xs">
+            <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-blue-100 bg-white/15 px-3 sm:px-3.5 py-1 rounded-full backdrop-blur-xs border border-white/20 shadow-xs">
               <span>タイム打刻</span>
             </div>
           </div>
 
-          {/* Bottom of 300□: Action Prompt */}
-          <div className="w-full bg-black/35 backdrop-blur-xs rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 text-xs text-blue-100 font-bold border border-white/15 group-hover:bg-black/50 transition-colors">
+          {/* Bottom of punch button: Action Prompt */}
+          <div className="w-full bg-black/35 backdrop-blur-xs rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-center gap-1.5 text-[11px] sm:text-xs text-blue-100 font-bold border border-white/15 group-hover:bg-black/50 transition-colors">
             <span>タップして次の作業へ</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform shrink-0" />
           </div>
         </button>
 
@@ -691,6 +710,7 @@ export const ActiveTracker: React.FC<ActiveTrackerProps> = ({
                 return (
                   <div className="flex items-center gap-1">
                     <button
+                      ref={workNumAnchorRef}
                       type="button"
                       onClick={() => {
                         if (!isActiveWorkNumEditing) {
@@ -708,102 +728,107 @@ export const ActiveTracker: React.FC<ActiveTrackerProps> = ({
                       <Edit2 className="w-3 h-3 opacity-60 group-hover:opacity-100 ml-0.5" />
                     </button>
 
-                    {isActiveWorkNumEditing && (
-                      <div className="absolute left-0 top-full mt-1.5 z-40 bg-white rounded-xl border border-slate-200 shadow-xl p-3 w-72 space-y-2 animate-in fade-in zoom-in-95">
-                        <div className="text-[11px] font-bold text-slate-600 border-b border-slate-100 pb-1.5 flex items-center justify-between">
-                          <span>主要5区分から選択</span>
-                          <button
-                            type="button"
-                            onClick={() => setIsActiveWorkNumEditing(false)}
-                            className="text-slate-400 hover:text-slate-600 p-0.5"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                        <div className="grid grid-cols-1 gap-1">
-                          {PRIMARY_QUICK_CODES.map((sc) => {
-                            const isCustomActive = sc.isCustom && (!['00039', '00055', '00001', '00051', '10008', '00053', '10015', '10011'].includes(activeCode));
-                            const isFixedActive = !sc.isCustom && activeCode === sc.code;
-                            const isSelected = isCustomActive || isFixedActive;
+                    <SmartPopover
+                      isOpen={isActiveWorkNumEditing}
+                      anchorRef={workNumAnchorRef}
+                      onClose={() => setIsActiveWorkNumEditing(false)}
+                      preferredWidth={288}
+                      preferredMaxHeight={380}
+                      align="left"
+                      className="rounded-xl p-3 space-y-2"
+                    >
+                      <div className="text-[11px] font-bold text-slate-600 border-b border-slate-100 pb-1.5 flex items-center justify-between">
+                        <span>主要5区分から選択</span>
+                        <button
+                          type="button"
+                          onClick={() => setIsActiveWorkNumEditing(false)}
+                          className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 gap-1">
+                        {PRIMARY_QUICK_CODES.map((sc) => {
+                          const isCustomActive = sc.isCustom && (!['00039', '00055', '00001', '00051', '10008', '00053', '10015', '10011'].includes(activeCode));
+                          const isFixedActive = !sc.isCustom && activeCode === sc.code;
+                          const isSelected = isCustomActive || isFixedActive;
 
-                            return (
-                              <button
-                                key={sc.code}
-                                type="button"
-                                onClick={() => {
-                                  if (sc.isCustom) {
-                                    // ユーザー要件: 現場入力（任意の5桁番号・工区No入力欄へ直ちにフォーカス）において番号不明の場合11011とする
-                                    const isFixed = ['00039', '00055', '00001', '00051', '10008', '10015', '10011'].includes(activeCode);
-                                    if (!activeWorkNumDraft.trim() || isFixed) {
-                                      setActiveWorkNumDraft('11011');
-                                    }
-                                    const inputEl = document.getElementById('active-tracker-worknum-input') as HTMLInputElement | null;
-                                    if (inputEl) {
-                                      inputEl.focus();
-                                      inputEl.select?.();
-                                    }
-                                  } else {
-                                    const elapsed = workNumEditStartTime.current ? Date.now() - workNumEditStartTime.current : undefined;
-                                    workNumEditStartTime.current = null;
-                                    if (onUpdateActiveWorkNumber) onUpdateActiveWorkNumber(sc.code, elapsed);
-                                    setIsActiveWorkNumEditing(false);
+                          return (
+                            <button
+                              key={sc.code}
+                              type="button"
+                              onClick={() => {
+                                if (sc.isCustom) {
+                                  const isFixed = ['00039', '00055', '00001', '00051', '10008', '10015', '10011'].includes(activeCode);
+                                  if (!activeWorkNumDraft.trim() || isFixed) {
+                                    setActiveWorkNumDraft('11011');
                                   }
-                                }}
-                                className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                                  isSelected
-                                    ? 'bg-blue-50 border-blue-300 text-blue-900 font-bold'
-                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                                }`}
-                              >
-                                <div className="flex items-center gap-1.5">
-                                  <span className="font-bold">{sc.label}</span>
-                                  {sc.isCustom && isCustomActive && (
-                                    <span className="font-mono text-[11px] text-blue-700 font-bold">(No.{activeCode})</span>
-                                  )}
-                                </div>
-                                {!sc.isCustom && (
-                                  <span className="font-mono font-bold text-slate-700">No.{sc.code}</span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className="pt-2 border-t border-slate-100 space-y-1">
-                          <label className="text-[10px] font-bold text-slate-600 block">
-                            現場入力（任意の5桁現場・工区No・番号不明時は11011）
-                          </label>
-                          <div className="flex items-center gap-1.5">
-                            <input
-                              id="active-tracker-worknum-input"
-                              type="text"
-                              value={activeWorkNumDraft}
-                              onFocus={() => {
-                                if (!workNumEditStartTime.current) workNumEditStartTime.current = Date.now();
-                              }}
-                              onChange={(e) => setActiveWorkNumDraft(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  handleSaveActiveWorkNumber();
+                                  const inputEl = document.getElementById('active-tracker-worknum-input') as HTMLInputElement | null;
+                                  if (inputEl) {
+                                    inputEl.focus();
+                                    inputEl.select?.();
+                                  }
+                                } else {
+                                  const elapsed = workNumEditStartTime.current ? Date.now() - workNumEditStartTime.current : undefined;
+                                  workNumEditStartTime.current = null;
+                                  if (onUpdateActiveWorkNumber) onUpdateActiveWorkNumber(sc.code, elapsed);
                                   setIsActiveWorkNumEditing(false);
                                 }
                               }}
-                              placeholder="例: 11011"
-                              className="flex-1 text-xs font-mono font-bold px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
+                              className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'bg-blue-50 border-blue-300 text-blue-900 font-bold'
+                                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-bold">{sc.label}</span>
+                                {sc.isCustom && isCustomActive && (
+                                  <span className="font-mono text-[11px] text-blue-700 font-bold">(No.{activeCode})</span>
+                                )}
+                              </div>
+                              {!sc.isCustom && (
+                                <span className="font-mono font-bold text-slate-700">No.{sc.code}</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="pt-2 border-t border-slate-100 space-y-1">
+                        <label className="text-[10px] font-bold text-slate-600 block">
+                          現場入力（任意の5桁現場・工区No・番号不明時は11011）
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            id="active-tracker-worknum-input"
+                            type="text"
+                            value={activeWorkNumDraft}
+                            onFocus={() => {
+                              if (!workNumEditStartTime.current) workNumEditStartTime.current = Date.now();
+                            }}
+                            onChange={(e) => setActiveWorkNumDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
                                 handleSaveActiveWorkNumber();
                                 setIsActiveWorkNumEditing(false);
-                              }}
-                              className="px-2.5 py-1 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded shadow-2xs cursor-pointer"
-                            >
-                              適用
-                            </button>
-                          </div>
+                              }
+                            }}
+                            placeholder="例: 11011"
+                            className="flex-1 min-w-0 text-xs font-mono font-bold px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleSaveActiveWorkNumber();
+                              setIsActiveWorkNumEditing(false);
+                            }}
+                            className="px-2.5 py-1 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded shadow-2xs cursor-pointer shrink-0"
+                          >
+                            適用
+                          </button>
                         </div>
                       </div>
-                    )}
+                    </SmartPopover>
                   </div>
                 );
               })()}
@@ -891,7 +916,7 @@ export const ActiveTracker: React.FC<ActiveTrackerProps> = ({
                       if (e.target.value) setLocationInput(e.target.value);
                     }}
                     defaultValue=""
-                    className="px-2 py-1 text-xs border border-slate-300 rounded bg-white text-slate-800 max-w-[155px] truncate focus:outline-none cursor-pointer"
+                    className="px-2 py-1 text-xs border border-slate-300 rounded bg-white text-slate-800 w-full sm:w-auto sm:max-w-[165px] truncate focus:outline-none cursor-pointer"
                   >
                     <option value="" disabled>場所リストから選択...</option>
                     {prioritizedLocations.map((l) => (

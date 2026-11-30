@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, Smartphone, WifiOff } from 'lucide-react';
 import { isNativeAppPlatform } from '../utils/nativeBackgroundGps';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -96,25 +97,29 @@ export const PWAInstallButton: React.FC = () => {
           <span className="hidden sm:inline">ホーム追加</span>
         </button>
 
-        {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl border border-slate-200 space-y-3">
-              <h3 className="text-sm font-bold text-slate-900">iPhone / iPad のホーム画面に追加</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                1. Safari下部（または上部）の <strong>共有ボタン（□↑）</strong> をタップします。
-                <br />
-                2. メニュー内の <strong>「ホーム画面に追加」</strong> を選択すると、Webアプリとしてすぐ起動できます。
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowIOSGuide(false)}
-                className="w-full rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
-              >
-                閉じる
-              </button>
-            </div>
+        <ResponsiveModal
+          isOpen={showIOSGuide}
+          onClose={() => setShowIOSGuide(false)}
+          maxWidthClass="max-w-sm"
+          zClass="z-60"
+          closeOnBackdropClick={true}
+        >
+          <div className="p-5 space-y-3 overflow-y-auto">
+            <h3 className="text-sm font-bold text-slate-900">iPhone / iPad のホーム画面に追加</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              1. Safari下部（または上部）の <strong>共有ボタン（□↑）</strong> をタップします。
+              <br />
+              2. メニュー内の <strong>「ホーム画面に追加」</strong> を選択すると、Webアプリとしてすぐ起動できます。
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowIOSGuide(false)}
+              className="w-full rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+            >
+              閉じる
+            </button>
           </div>
-        )}
+        </ResponsiveModal>
       </>
     );
   }
@@ -149,9 +154,9 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">
+    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 sm:right-auto z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg max-w-[calc(100vw-2rem)]">
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
-      <span>オフライン動作中（端末へ保存し接続復旧時に自動同期します）</span>
+      <span className="truncate sm:whitespace-normal">オフライン動作中（端末へ保存し接続復旧時に自動同期します）</span>
     </div>
   );
 };

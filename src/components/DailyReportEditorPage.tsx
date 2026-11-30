@@ -782,7 +782,7 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
           </div>
 
           {dirtyIds.length > 0 && (
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
               <span className="flex items-center gap-1.5 font-bold">
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                 未保存の編集が {dirtyIds.length} 件あります（出力プレビューには即時反映済みです）
@@ -818,7 +818,7 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
               </div>
 
               {/* Row 1: 開始時刻・終了時刻・5桁番号 横並び */}
-              <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2 text-xs">
                 <div>
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">開始時刻</label>
                   <input
@@ -886,8 +886,8 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
               )}
 
               {/* Row 2: 分類、作業内容を1:3に横並び */}
-              <div className="grid grid-cols-4 gap-2 text-xs">
-                <div className="col-span-1">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                <div className="sm:col-span-1">
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">分類</label>
                   <select
                     value={newCategoryId}
@@ -901,7 +901,7 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
                     ))}
                   </select>
                 </div>
-                <div className="col-span-3">
+                <div className="sm:col-span-3">
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">作業内容</label>
                   <input
                     type="text"
@@ -915,8 +915,8 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
               </div>
 
               {/* Row 3 (最下部): メモ・場所を3:1で配置 */}
-              <div className="grid grid-cols-4 gap-2 text-xs">
-                <div className="col-span-3">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                <div className="sm:col-span-3">
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">メモ・作業詳細</label>
                   <input
                     type="text"
@@ -926,7 +926,7 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
                     className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-800"
                   />
                 </div>
-                <div className="col-span-1">
+                <div className="sm:col-span-1">
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">場所</label>
                   <input
                     type="text"
@@ -1263,7 +1263,7 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
                     {/* Row Fields Grid */}
                     <div className="space-y-2 text-xs">
                       {/* 1段目: 開始時刻・終了時刻・5桁番号を横並び */}
-                      <div className="grid grid-cols-3 gap-2">
+                      <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2">
                         <div>
                           <label className="text-[10px] font-medium text-slate-400 block mb-0.5">
                             開始時刻
@@ -1349,8 +1349,8 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
                       )}
 
                       {/* 2段目: 分類、作業内容を1:3程度に横並び */}
-                      <div className="grid grid-cols-4 gap-2">
-                        <div className="col-span-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <div className="sm:col-span-1">
                           <label className="text-[10px] font-medium text-slate-400 block mb-0.5">
                             分類
                           </label>
@@ -1368,7 +1368,7 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
                             ))}
                           </select>
                         </div>
-                        <div className="col-span-3">
+                        <div className="sm:col-span-3">
                           <label className="text-[10px] font-medium text-slate-400 block mb-0.5">
                             作業内容
                           </label>
@@ -1385,8 +1385,8 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
                       </div>
 
                       {/* 3段目（最下部）: メモ・備考(3)と場所(1)を3:1で配置 */}
-                      <div className="grid grid-cols-4 gap-2">
-                        <div className="col-span-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <div className="sm:col-span-3">
                           <label className="text-[10px] font-medium text-slate-400 block mb-0.5">
                             メモ・備考
                           </label>
@@ -1398,7 +1398,7 @@ export const DailyReportEditorPage: React.FC<DailyReportEditorPageProps> = ({
                             className="w-full px-2 py-1 bg-white border border-slate-200 focus:border-blue-400 rounded-md text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500/20"
                           />
                         </div>
-                        <div className="col-span-1">
+                        <div className="sm:col-span-1">
                           <div className="flex items-center justify-between mb-0.5">
                             <label className="text-[10px] font-medium text-slate-400">
                               場所

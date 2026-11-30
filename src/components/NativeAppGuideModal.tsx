@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Smartphone, Globe, RefreshCw, ShieldCheck, CheckCircle2, Terminal } from 'lucide-react';
 import { isNativeAppPlatform, getRuntimePlatform } from '../utils/nativeBackgroundGps';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface NativeAppGuideModalProps {
   isOpen: boolean;
@@ -14,35 +15,40 @@ export const NativeAppGuideModal: React.FC<NativeAppGuideModalProps> = ({ isOpen
   const platform = getRuntimePlatform();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-900 text-white shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center">
-              <Smartphone className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold">ネイティブアプリ × Web版 併用ガイド</h3>
-              <p className="text-[11px] text-slate-300">
-                現在の動作環境:{' '}
-                {isNative
-                  ? platform === 'android'
-                    ? 'Android ネイティブアプリ'
-                    : 'iOS ネイティブアプリ'
-                  : 'Webブラウザ / PWA'}
-              </p>
-            </div>
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-xl"
+      closeOnBackdropClick={true}
+    >
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 bg-slate-900 text-white shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center shrink-0">
+            <Smartphone className="w-5 h-5" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold truncate">ネイティブアプリ × Web版 併用ガイド</h3>
+            <p className="text-[11px] text-slate-300 truncate">
+              現在の動作環境:{' '}
+              {isNative
+                ? platform === 'android'
+                  ? 'Android ネイティブアプリ'
+                  : 'iOS ネイティブアプリ'
+                : 'Webブラウザ / PWA'}
+            </p>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 cursor-pointer shrink-0"
+          aria-label="閉じる"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4 text-xs text-slate-700 leading-relaxed">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 text-xs text-slate-700 leading-relaxed">
           <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
             <div className="font-bold text-emerald-950 flex items-center gap-1.5">
               <RefreshCw className="w-4 h-4 text-emerald-600" />
@@ -118,7 +124,7 @@ export const NativeAppGuideModal: React.FC<NativeAppGuideModalProps> = ({ isOpen
           </div>
         </div>
 
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <div className="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -127,7 +133,6 @@ export const NativeAppGuideModal: React.FC<NativeAppGuideModalProps> = ({ isOpen
             閉じる
           </button>
         </div>
-      </div>
-    </div>
+    </ResponsiveModal>
   );
 };

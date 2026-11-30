@@ -1,10 +1,18 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: 'Noto Sans JP', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     color: #1e293b;
     background-color: #f8fafc;
+    min-height: 100dvh;
   }
 }
 

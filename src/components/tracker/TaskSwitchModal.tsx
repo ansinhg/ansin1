@@ -17,6 +17,7 @@ import { ActiveTask, Category, LocationItem, TimeLog } from '../../types';
 import { formatTimeWithSeconds, formatWorkNumber5 } from '../../utils/timeFormat';
 import { classifyTaskText } from '../../utils/textClassifier';
 import { QuickSelectGrid } from '../QuickSelectGrid';
+import { ResponsiveModal } from '../ui/ResponsiveModal';
 
 interface TaskSwitchModalProps {
   isOpen: boolean;
@@ -158,40 +159,45 @@ export const TaskSwitchModal: React.FC<TaskSwitchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150 overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
-        {/* Modal Header */}
-        <div className="px-5 py-3.5 bg-linear-to-r from-blue-700 to-indigo-800 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur-xs border border-white/20">
-              <Clock className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold tracking-tight">作業切替のタイム打刻</h3>
-                <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-white/20 text-white">
-                  打刻時刻: {formatTimeWithSeconds(currentTime)}
-                </span>
-              </div>
-              <p className="text-xs text-blue-100 mt-0.5">
-                項目をタップすると、<strong>その瞬間の時間を取得</strong>
-                して前タスクを終了し、新タスクへ直ちに切り替わります。
-              </p>
-            </div>
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-4xl"
+      closeOnBackdropClick={true}
+    >
+      {/* Modal Header */}
+      <div className="px-4 sm:px-5 py-3 sm:py-3.5 bg-linear-to-r from-blue-700 to-indigo-800 text-white flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur-xs border border-white/20 shrink-0">
+            <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
-            title="閉じる"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm sm:text-base font-bold tracking-tight">作業切替のタイム打刻</h3>
+              <span className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-mono font-bold bg-white/20 text-white shrink-0">
+                打刻時刻: {formatTimeWithSeconds(currentTime)}
+              </span>
+            </div>
+            <p className="text-[11px] sm:text-xs text-blue-100 mt-0.5 line-clamp-2">
+              項目をタップすると、<strong>その瞬間の時間を取得</strong>
+              して前タスクを終了し、新タスクへ直ちに切り替わります。
+            </p>
+          </div>
         </div>
 
-        {/* 5-digit work number selector bar */}
-        <div className="px-5 py-3 bg-blue-50/90 border-b border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
+          title="閉じる"
+          aria-label="閉じる"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* 5-digit work number selector bar */}
+      <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-blue-50/90 border-b border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 text-xs font-bold text-blue-950">
               <Hash className="w-4 h-4 text-blue-700" />
@@ -289,7 +295,7 @@ export const TaskSwitchModal: React.FC<TaskSwitchModalProps> = ({
         </div>
 
         {/* Selection Mode Switcher Tabs */}
-        <div className="px-5 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-2 sm:py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -324,18 +330,18 @@ export const TaskSwitchModal: React.FC<TaskSwitchModalProps> = ({
         </div>
 
         {/* Modal Body */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-3.5 sm:p-5 overflow-y-auto space-y-4 flex-1 min-h-0">
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-1.5">
               <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 <span>テキスト入力（自動カテゴリ分類）</span>
               </span>
               <span className="text-[11px] text-slate-400">
                 会議・開発・学習・休憩などを自動認識
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input
                 type="text"
                 value={customTextInput}
@@ -375,7 +381,7 @@ export const TaskSwitchModal: React.FC<TaskSwitchModalProps> = ({
 
           {activeModalTab === 'systems' && (
             <div className="space-y-4">
-              <div className="p-2.5 bg-slate-100 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+              <div className="p-2.5 bg-slate-100 rounded-xl border border-slate-200 flex items-center justify-between flex-wrap gap-2 text-xs">
                 <span className="font-bold text-slate-800">
                   {isMeterPeriod
                     ? '★ 検針期間 (15〜22日): 「検針」を最上位に表示'
@@ -465,7 +471,7 @@ export const TaskSwitchModal: React.FC<TaskSwitchModalProps> = ({
                         <span className="font-bold text-sky-900">
                           検針ブロック選択 (1〜11): [{selectedBlocks.join(',')}]
                         </span>
-                        <div className="grid grid-cols-11 gap-1">
+                        <div className="grid grid-cols-6 sm:grid-cols-11 gap-1">
                           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => (
                             <button
                               key={n}
@@ -531,21 +537,20 @@ export const TaskSwitchModal: React.FC<TaskSwitchModalProps> = ({
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs shrink-0">
-          <span className="text-slate-500 font-mono">
-            選択時の打刻時刻: {formatTimeWithSeconds(currentTime)}
-          </span>
+      {/* Modal Footer */}
+      <div className="px-4 sm:px-5 py-2.5 sm:py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between flex-wrap gap-2 text-xs shrink-0">
+        <span className="text-slate-500 font-mono">
+          選択時の打刻時刻: {formatTimeWithSeconds(currentTime)}
+        </span>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
-          >
-            キャンセルして戻る
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer ml-auto"
+        >
+          キャンセルして戻る
+        </button>
       </div>
-    </div>
+    </ResponsiveModal>
   );
 };

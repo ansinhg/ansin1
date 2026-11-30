@@ -7,6 +7,8 @@ import {
   reverseGeocodeLocation,
   forwardGeocodeLocation,
 } from '../utils/gpsTracker';
+import { ResponsiveModal } from './ui/ResponsiveModal';
+import { useViewportBounds } from '../hooks/useViewportBounds';
 
 interface LocationMapModalProps {
   isOpen: boolean;
@@ -27,6 +29,7 @@ export const LocationMapModal: React.FC<LocationMapModalProps> = ({
   onEditLocation,
   onUpdateCoords,
 }) => {
+  const viewport = useViewportBounds();
   const [zoomSpan, setZoomSpan] = useState<number>(0.004); // ~400m bbox half-span
   const [resolvedCoords, setResolvedCoords] = useState<GpsCoords | null>(
     isValidCoords(coordinates) ? coordinates : null
@@ -125,38 +128,38 @@ export const LocationMapModal: React.FC<LocationMapModalProps> = ({
       })()
     : null;
 
-  return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <MapPin className="w-5 h-5 text-rose-400 shrink-0" />
-            <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold truncate">{title}</h3>
-              <p className="text-xs text-slate-300 truncate">
-                {resolvedAddress || locationName || '未設定の場所'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
-            aria-label="閉じる"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+  const mapHeightPx = Math.max(160, Math.min(340, Math.round(viewport.height * (viewport.isShortScreen ? 0.36 : 0.42))));
 
-        {/* Body */}
-        <div className="p-4 sm:p-5 space-y-3 overflow-y-auto">
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-2xl"
+      closeOnBackdropClick={true}
+    >
+      {/* Header */}
+      <div className="px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <MapPin className="w-5 h-5 text-rose-400 shrink-0" />
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold truncate">{title}</h3>
+            <p className="text-xs text-slate-300 truncate">
+              {resolvedAddress || locationName || '未設定の場所'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
+          aria-label="閉じる"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Body */}
+      <div className="p-4 sm:p-5 space-y-3 flex-1 min-h-0 overflow-y-auto">
           {/* Metadata strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
             <div className="space-y-0.5">
@@ -211,7 +214,10 @@ export const LocationMapModal: React.FC<LocationMapModalProps> = ({
           )}
 
           {/* Map Viewport */}
-          <div className="relative w-full h-72 sm:h-80 rounded-xl border border-slate-200 bg-slate-100 overflow-hidden flex items-center justify-center">
+          <div
+            style={{ height: `${mapHeightPx}px` }}
+            className="relative w-full rounded-xl border border-slate-200 bg-slate-100 overflow-hidden flex items-center justify-center"
+          >
             {isLoadingCoords ? (
               <div className="flex flex-col items-center gap-2 text-slate-500 text-xs font-medium">
                 <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
@@ -246,8 +252,8 @@ export const LocationMapModal: React.FC<LocationMapModalProps> = ({
         </div>
 
         {/* Footer actions */}
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
+        <div className="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
             {onUpdateCoords && (
               <button
                 type="button"
@@ -282,7 +288,6 @@ export const LocationMapModal: React.FC<LocationMapModalProps> = ({
             閉じる
           </button>
         </div>
-      </div>
-    </div>
+    </ResponsiveModal>
   );
 };

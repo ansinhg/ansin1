@@ -15,6 +15,7 @@ import { LocationMapModal } from './components/LocationMapModal';
 import { ConfirmDialog, useConfirmDialog } from './components/ConfirmDialog';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { NativeAppGuideModal } from './components/NativeAppGuideModal';
+import { useViewportBounds } from './hooks/useViewportBounds';
 import { useAuth } from './contexts/AuthContext';
 import {
   syncWorkLogToCloud,
@@ -174,6 +175,7 @@ export default function App() {
 
   // View mode: 'app' (worker punch app) or 'admin' (admin dashboard)
   const [viewMode, setViewMode] = useState<'app' | 'admin'>('app');
+  const viewport = useViewportBounds();
   const { user, userProfile, workerDisplayName } = useAuth();
   const { openConfirm, dialogProps } = useConfirmDialog();
   const cloudKnownIdsRef = useRef<Set<string>>(new Set());
@@ -1461,7 +1463,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-dvh pb-[env(safe-area-inset-bottom)] bg-slate-50 flex flex-col text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900 overflow-x-clip">
       {/* Top Header Contract */}
       <Header
         activeTab={activeTab}
@@ -1479,7 +1481,13 @@ export default function App() {
       />
 
       {/* Main Viewport Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main
+        className={`flex-1 max-w-7xl w-full mx-auto ${
+          viewport.isCompactMobile
+            ? 'px-2.5 py-3 space-y-4'
+            : 'px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6'
+        }`}
+      >
         {movingBannerToast && activeTab !== 'tracker' && (
           <div className="px-4 py-2.5 bg-sky-600 text-white rounded-xl shadow-sm text-xs font-bold flex items-center justify-between gap-2 animate-in fade-in">
             <span>{movingBannerToast}</span>

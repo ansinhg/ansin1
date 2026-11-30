@@ -27,6 +27,8 @@ import { ConfirmDialog, useConfirmDialog } from './ConfirmDialog';
 import { AdminCsvExportTab } from './admin/AdminCsvExportTab';
 import { AdminDistributionTab } from './admin/AdminDistributionTab';
 import { AdminWorkerModal } from './admin/AdminWorkerModal';
+import { ResponsiveModal } from './ui/ResponsiveModal';
+import { useViewportBounds } from '../hooks/useViewportBounds';
 import { useAuth, UserProfile } from '../contexts/AuthContext';
 import {
   CloudDailyReport,
@@ -56,6 +58,7 @@ interface AdminDashboardProps {
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) => {
   const { user, isAdmin, signInWithGoogle, signOutUser } = useAuth();
   const { openConfirm, dialogProps } = useConfirmDialog();
+  const viewport = useViewportBounds();
 
   const [activeTab, setActiveTab] = useState<'reports' | 'csv' | 'workers' | 'distribution'>('reports');
   const [reports, setReports] = useState<CloudDailyReport[]>([]);
@@ -406,8 +409,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col text-slate-900 font-sans">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-md pt-[env(safe-area-inset-top)]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               onClick={onBackToApp}
@@ -431,7 +434,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setActiveTab('distribution')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -455,55 +458,55 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full flex-1 space-y-5">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] w-full flex-1 space-y-5">
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-          <div className="flex items-center gap-1.5 p-1 bg-slate-200/80 rounded-xl">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/80 rounded-xl max-w-full">
             <button
               onClick={() => setActiveTab('reports')}
-              className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'reports'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <FileText className="w-4 h-4 text-blue-600" />
+              <FileText className="w-4 h-4 text-blue-600 shrink-0" />
               <span>報告書・ログ閲覧</span>
             </button>
 
             <button
               onClick={() => setActiveTab('csv')}
-              className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'csv'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+              <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>CSV出力（日時範囲）</span>
             </button>
 
             <button
               onClick={() => setActiveTab('workers')}
-              className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'workers'
                   ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Users className="w-4 h-4 text-indigo-600" />
+              <Users className="w-4 h-4 text-indigo-600 shrink-0" />
               <span>作業員・社員番号管理 ({users.length})</span>
             </button>
 
             <button
               onClick={() => setActiveTab('distribution')}
-              className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'distribution'
                   ? 'bg-white text-emerald-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <QrCode className="w-4 h-4 text-emerald-600" />
+              <QrCode className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>アプリ配布ガイド</span>
             </button>
           </div>
@@ -558,8 +561,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
                     <Calendar className="w-3.5 h-3.5 text-slate-500" />
                     日にち（日付）で選択:
                   </label>
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 max-w-full">
                       {(['today', 'yesterday', 'custom', 'all'] as const).map((mode) => (
                         <button
                           key={mode}
@@ -1048,29 +1051,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
       />
 
       {/* Report Detail Modal */}
-      {activeReportDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
+      <ResponsiveModal
+        isOpen={Boolean(activeReportDetail)}
+        onClose={() => setActiveReportDetail(null)}
+        maxWidthClass="max-w-3xl"
+        closeOnBackdropClick={true}
+      >
+        {activeReportDetail && (
+          <>
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-100 bg-slate-50 shrink-0">
+              <div className="min-w-0 pr-2">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
                   {activeReportDetail.workerName} さんの報告書
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-[11px] sm:text-xs text-slate-500">
                   対象日: {activeReportDetail.reportDate} | 提出日時:{' '}
                   {new Date(activeReportDetail.createdAt).toLocaleString('ja-JP')}
                 </p>
               </div>
               <button
                 onClick={() => setActiveReportDetail(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-6 space-y-4 flex-1 overflow-y-auto">
-              <div className="grid grid-cols-4 gap-2 p-3 bg-slate-100 rounded-xl text-center">
+            <div className="p-4 sm:p-6 space-y-4 flex-1 overflow-y-auto overscroll-contain min-h-0">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-slate-100 rounded-xl text-center">
                 <div>
                   <div className="text-[10px] text-slate-500">実働時間</div>
                   <div className="text-xs font-bold text-slate-800">
@@ -1103,14 +1111,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
                 </label>
                 <textarea
                   readOnly
-                  rows={14}
+                  rows={viewport.isShortScreen ? 7 : viewport.isMobile ? 10 : 14}
                   value={activeReportDetail.reportText}
-                  className="w-full text-xs p-3.5 bg-slate-950 text-slate-100 rounded-xl font-mono leading-relaxed focus:outline-none border border-slate-800 selection:bg-blue-600 select-all"
+                  className="w-full text-xs p-3 sm:p-3.5 bg-slate-950 text-slate-100 rounded-xl font-mono leading-relaxed focus:outline-none border border-slate-800 selection:bg-blue-600 select-all"
                 />
               </div>
             </div>
 
-            <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <div>
                 {copiedText && (
                   <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
@@ -1118,10 +1126,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 ml-auto">
                 <button
                   onClick={() => setActiveReportDetail(null)}
-                  className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer"
+                  className="px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer whitespace-nowrap"
                 >
                   閉じる
                 </button>
@@ -1129,23 +1137,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
                   href={`https://line.me/R/msg/text/?${encodeURIComponent(activeReportDetail.reportText)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-[#06C755] hover:bg-[#05b34c] rounded-lg cursor-pointer no-underline"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-[#06C755] hover:bg-[#05b34c] rounded-lg cursor-pointer no-underline whitespace-nowrap"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>LINEで転送</span>
                 </a>
                 <button
                   onClick={() => handleCopyText(activeReportDetail.reportText)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg cursor-pointer whitespace-nowrap"
                 >
                   <Copy className="w-4 h-4" />
                   <span>テキストをコピー</span>
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </ResponsiveModal>
 
       <LocationMapModal
         isOpen={Boolean(mapTarget)}

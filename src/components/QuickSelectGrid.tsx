@@ -691,8 +691,8 @@ export const QuickSelectGrid: React.FC<QuickSelectGridProps> = ({
           })}
         </div>
 
-        <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-slate-200/60">
-          <div className="flex items-center gap-1.5 bg-white border border-blue-300 rounded-lg px-2.5 py-1 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-slate-200/60">
+          <div className="flex items-center gap-1.5 bg-white border border-blue-300 rounded-lg px-2.5 py-1 shadow-2xs w-full sm:w-auto">
             <Hash className="w-3.5 h-3.5 text-blue-700 shrink-0" />
             <span className="text-[11px] font-bold text-blue-900 shrink-0">現場入力 (5桁No):</span>
             <input
@@ -723,13 +723,13 @@ export const QuickSelectGrid: React.FC<QuickSelectGridProps> = ({
                 if (onWorkNumberChange) onWorkNumberChange(padded, elapsed);
               }}
               placeholder="11011"
-              className="w-20 text-xs font-mono font-bold text-slate-900 bg-transparent focus:outline-none"
+              className="flex-1 min-w-0 sm:w-20 text-xs font-mono font-bold text-slate-900 bg-transparent focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+          <div className="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto min-w-0">
             <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-            <span className="text-[11px] font-semibold text-slate-600 hidden sm:inline">場所:</span>
+            <span className="text-[11px] font-semibold text-slate-600 shrink-0">場所:</span>
             <select
               value={currentLocation}
               onFocus={() => {
@@ -742,7 +742,7 @@ export const QuickSelectGrid: React.FC<QuickSelectGridProps> = ({
                 setCurrentLocation(val);
                 if (onLocationChange) onLocationChange(val, coords, elapsed);
               }}
-              className="text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 max-w-[150px] truncate focus:outline-none shadow-2xs cursor-pointer"
+              className="flex-1 min-w-0 sm:flex-initial text-xs font-medium bg-white border border-slate-200 rounded-lg px-2 py-1 sm:max-w-[165px] truncate focus:outline-none shadow-2xs cursor-pointer"
             >
               {availableLocationOptions.map((loc) => (
                 <option key={loc.name} value={loc.name}>
@@ -756,7 +756,7 @@ export const QuickSelectGrid: React.FC<QuickSelectGridProps> = ({
               onClick={handleFetchGPS}
               disabled={isFetchingGPS}
               title={coords ? `GPS測位済み (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}) - クリックで再取得` : 'GPS現在地を取得'}
-              className={`p-1.5 border rounded-lg cursor-pointer disabled:opacity-50 shadow-2xs transition-all flex items-center gap-1 ${
+              className={`p-1.5 border rounded-lg cursor-pointer disabled:opacity-50 shadow-2xs transition-all flex items-center gap-1 shrink-0 ${
                 coords
                   ? 'text-emerald-700 bg-emerald-50 border-emerald-300 hover:bg-emerald-100'
                   : 'text-blue-600 hover:bg-blue-50 border-blue-200 bg-white'
@@ -770,7 +770,7 @@ export const QuickSelectGrid: React.FC<QuickSelectGridProps> = ({
       </div>
 
       {/* 12-Cell Grid */}
-      <div className="grid grid-cols-3 grid-rows-4 gap-2 sm:gap-2.5 select-none">
+      <div className="grid grid-cols-2 min-[360px]:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5 select-none">
         {cells.map((cell) => {
           const cat = categoryMap.get(cell.categoryId);
           const isField = cell.categoryId === 'field' || cell.taskName.includes('作業');

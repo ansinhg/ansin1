@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { AlertTriangle, Info, X } from 'lucide-react';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 export interface ConfirmDialogOptions {
   title?: string;
@@ -27,66 +28,62 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
-  if (!isOpen) return null;
-
   const isDanger = tone === 'danger';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onCancel}
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onCancel}
+      maxWidthClass="max-w-sm"
+      zClass="z-60"
+      closeOnBackdropClick={true}
     >
-      <div
-        className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm overflow-hidden animate-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-2">
-            <div
-              className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                isDanger ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600'
-              }`}
-            >
-              {isDanger ? <AlertTriangle className="w-4 h-4" /> : <Info className="w-4 h-4" />}
-            </div>
-            <h3 className="text-sm font-bold text-slate-900">{title}</h3>
+      <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <div
+            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+              isDanger ? 'bg-rose-100 text-rose-600' : 'bg-blue-100 text-blue-600'
+            }`}
+          >
+            {isDanger ? <AlertTriangle className="w-4 h-4" /> : <Info className="w-4 h-4" />}
           </div>
+          <h3 className="text-sm font-bold text-slate-900 truncate">{title}</h3>
+        </div>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer shrink-0"
+          aria-label="閉じる"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="px-4 sm:px-5 py-4 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-0">
+        {message}
+      </div>
+
+      <div className="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
+        {!hideCancel && (
           <button
             type="button"
             onClick={onCancel}
-            className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
-            aria-label="閉じる"
+            className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200/70 rounded-xl transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            {cancelLabel}
           </button>
-        </div>
-
-        <div className="px-5 py-4 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-          {message}
-        </div>
-
-        <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
-          {!hideCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200/70 rounded-xl transition-colors cursor-pointer"
-            >
-              {cancelLabel}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`px-4 py-2 text-xs font-bold text-white rounded-xl shadow-xs transition-all cursor-pointer active:scale-95 ${
-              isDanger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'
-            }`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={onConfirm}
+          className={`px-4 py-2 text-xs font-bold text-white rounded-xl shadow-xs transition-all cursor-pointer active:scale-95 ${
+            isDanger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'
+          }`}
+        >
+          {confirmLabel}
+        </button>
       </div>
-    </div>
+    </ResponsiveModal>
   );
 };
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, User, Check, LogIn, LogOut, ShieldCheck, Users, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { useAuth, UserProfile } from '../contexts/AuthContext';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface WorkerProfileModalProps {
   isOpen: boolean;
@@ -61,97 +62,104 @@ export const WorkerProfileModal: React.FC<WorkerProfileModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-linear-to-r from-slate-900 via-blue-950 to-slate-900 text-white shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-600/90 text-white flex items-center justify-center shadow-md border border-white/20">
-              <User className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-white">作業者アカウント設定</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  Google不要・自動引継
-                </span>
-              </div>
-              <p className="text-xs text-blue-200/80">打刻・日報提出時の作業者名と社員番号</p>
-            </div>
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidthClass="max-w-lg"
+      panelClassName="bg-white rounded-3xl border border-slate-200 shadow-2xl"
+      closeOnBackdropClick={true}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 bg-linear-to-r from-slate-900 via-blue-950 to-slate-900 text-white shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-blue-600/90 text-white flex items-center justify-center shadow-md border border-white/20 shrink-0">
+            <User className="w-5 h-5" />
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <h3 className="text-sm sm:text-base font-bold text-white">作業者アカウント設定</h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">
+                Google不要・自動引継
+              </span>
+            </div>
+            <p className="text-[11px] sm:text-xs text-blue-200/80 truncate">打刻・日報提出時の作業者名と社員番号</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+          aria-label="閉じる"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Content Body */}
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4">
+        {/* Current Active Worker Card */}
+        <div className="p-3.5 sm:p-4 bg-linear-to-br from-blue-50/70 to-indigo-50/50 rounded-2xl border border-blue-200/80 shadow-2xs space-y-2">
+          <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              現在使用中のアカウント (自動保持)
+            </span>
+            <span className="text-[10px] font-mono text-blue-700 bg-blue-100 px-2 py-0.5 rounded font-semibold">
+              次回起動時も自動反映
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between flex-wrap gap-3 pt-1">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-600 text-white font-black flex items-center justify-center text-lg shadow-sm shrink-0">
+                {userProfile.name ? userProfile.name.slice(0, 1) : <User className="w-6 h-6" />}
+              </div>
+              <div className="min-w-0">
+                <div className="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">
+                  {userProfile.name || '名前未設定'}
+                </div>
+                <div className="text-xs font-mono font-bold text-blue-900">
+                  {userProfile.workerNumber ? `社員番号: No.${userProfile.workerNumber}` : '社員番号: 未設定'}
+                </div>
+              </div>
+            </div>
+
+            {saved && (
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300 flex items-center gap-1 shrink-0">
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                保存・切替完了
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
-          {/* Current Active Worker Card */}
-          <div className="p-4 bg-linear-to-br from-blue-50/70 to-indigo-50/50 rounded-2xl border border-blue-200/80 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
-                現在使用中のアカウント (自動保持)
-              </span>
-              <span className="text-[10px] font-mono text-blue-700 bg-blue-100 px-2 py-0.5 rounded font-semibold">
-                次回起動時も自動反映
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white font-black flex items-center justify-center text-lg shadow-sm">
-                  {userProfile.name ? userProfile.name.slice(0, 1) : <User className="w-6 h-6" />}
-                </div>
-                <div>
-                  <div className="text-lg font-black text-slate-900 tracking-tight">
-                    {userProfile.name || '名前未設定'}
-                  </div>
-                  <div className="text-xs font-mono font-bold text-blue-900">
-                    {userProfile.workerNumber ? `社員番号: No.${userProfile.workerNumber}` : '社員番号: 未設定'}
-                  </div>
-                </div>
-              </div>
-
-              {saved && (
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300 flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  保存・切替完了
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Mode Switch Tabs */}
-          <div className="flex items-center p-1 bg-slate-100 rounded-xl gap-1">
-            <button
-              type="button"
-              onClick={() => setActiveTab('select')}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeTab === 'select'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5 text-blue-600" />
-              <span>登録済みの作業者から選ぶ ({registeredWorkers.length}名)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('edit')}
-              className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                activeTab === 'edit'
-                  ? 'bg-white text-slate-900 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <User className="w-3.5 h-3.5 text-indigo-600" />
-              <span>名前・番号を直接入力・変更</span>
-            </button>
-          </div>
+        {/* Mode Switch Tabs */}
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 p-1 bg-slate-100 rounded-xl gap-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('select')}
+            className={`py-2 px-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              activeTab === 'select'
+                ? 'bg-white text-slate-900 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+            <span className="truncate">登録済みから選ぶ ({registeredWorkers.length}名)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('edit')}
+            className={`py-2 px-2 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              activeTab === 'edit'
+                ? 'bg-white text-slate-900 shadow-2xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <User className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+            <span className="truncate">名前・番号を直接入力</span>
+          </button>
+        </div>
 
           {/* Tab 1: Registered Worker Picker */}
           {activeTab === 'select' && (
@@ -335,13 +343,12 @@ export const WorkerProfileModal: React.FC<WorkerProfileModalProps> = ({
                 }}
                 className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition-all cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 text-amber-600" />
+                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
                 <span>管理者ページを開く（日報一覧・社員番号管理）</span>
               </button>
             )}
           </div>
-        </div>
       </div>
-    </div>
+    </ResponsiveModal>
   );
 };
