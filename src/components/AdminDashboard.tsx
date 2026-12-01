@@ -21,6 +21,10 @@ import {
   Trash2,
   FileSpreadsheet,
   MapPin,
+  AlertCircle,
+  ExternalLink,
+  Link2,
+  Loader2,
 } from 'lucide-react';
 import { LocationMapModal } from './LocationMapModal';
 import { ConfirmDialog, useConfirmDialog } from './ConfirmDialog';
@@ -30,6 +34,7 @@ import { AdminWorkerModal } from './admin/AdminWorkerModal';
 import { ResponsiveModal } from './ui/ResponsiveModal';
 import { useViewportBounds } from '../hooks/useViewportBounds';
 import { useAuth, UserProfile } from '../contexts/AuthContext';
+import { isNativeAppPlatform } from '../utils/nativeBackgroundGps';
 import {
   CloudDailyReport,
   CloudWorkLog,
@@ -56,9 +61,22 @@ interface AdminDashboardProps {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) => {
-  const { user, isAdmin, signInWithGoogle, signOutUser } = useAuth();
+  const {
+    user,
+    isAdmin,
+    isSigningIn,
+    authError,
+    clearAuthError,
+    signInWithGoogle,
+    startNativeBrowserAuth,
+    completeNativeAuthFromUrl,
+    signOutUser,
+  } = useAuth();
   const { openConfirm, dialogProps } = useConfirmDialog();
   const viewport = useViewportBounds();
+  const isNative = isNativeAppPlatform();
+  const [showManualAuthPaste, setShowManualAuthPaste] = useState(false);
+  const [manualAuthLink, setManualAuthLink] = useState('');
 
   const [activeTab, setActiveTab] = useState<'reports' | 'csv' | 'workers' | 'distribution'>('reports');
   const [reports, setReports] = useState<CloudDailyReport[]>([]);
@@ -332,9 +350,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
 
   // Unauthenticated screen: 管理者ページにはログインが必要。管理者メールアドレスは非公開にする
   if (!isAdmin) {
+    const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
+
+    // ユーザージェスチャー維持のため、先にsignOut()せず直接Googleアカウント選択ポップアップを開く
     const handleSwitchAccount = async () => {
-      await signOutUser();
+      clearAuthError();
       await signInWithGoogle();
+    };
+
+    const handleManualPasteSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      const ok = await completeNativeAuthFromUrl(manualAuthLink, true);
+      if (ok) {
+        setManualAuthLink('');
+        setShowManualAuthPaste(false);
+      }
     };
 
     return (
@@ -364,17 +394,115 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
             </div>
           )}
 
+          {authError && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-left text-xs text-rose-200 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <div className="flex-1 leading-relaxed">{authError}</div>
+            </div>
+          )}
+
           <div className="space-y-3 pt-1">
-            {user ? (
+            {isNative ? (
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => void startNativeBrowserAuth('shared')}
+                  disabled={isSigningIn}
+                  className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold rounded-xl transition-all shadow-md active:scale-98 cursor-pointer text-sm"
+                >
+                  {isSigningIn ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <ExternalLink className="w-4 h-4" />
+                  )}
+                  <span>
+                    {user
+                      ? 'ブラウザで別の管理者アカウントに切替'
+                      : 'ブラウザ (Chrome等) でGoogle管理者ログイン'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void startNativeBrowserAuth('dev')}
+                  disabled={isSigningIn}
+                  className="w-full py-2 px-3 bg-slate-700/70 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+                >
+                  共有URLが開けない場合は開発用URLで認証
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowManualAuthPaste((v) => !v)}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>自動で戻らない場合：連携リンクを手動貼り付け</span>
+                </button>
+
+                {showManualAuthPaste && (
+                  <form
+                    onSubmit={handleManualPasteSubmit}
+                    className="p-3 bg-slate-900/90 border border-slate-700 rounded-xl text-left space-y-2"
+                  >
+                    <label className="block text-[11px] text-slate-300 font-semibold">
+                      ブラウザでコピーした連携リンク（jp.ahg.chronolog://...）を貼り付け
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={manualAuthLink}
+                      onChange={(e) => setManualAuthLink(e.target.value)}
+                      placeholder="jp.ahg.chronolog://auth#state=..."
+                      className="w-full px-2.5 py-2 bg-slate-800 border border-slate-600 rounded-lg text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      type="submit"
+                      disabled={isSigningIn}
+                      className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                    >
+                      リンクからログインを完了する
+                    </button>
+                  </form>
+                )}
+
+                {user && (
+                  <button
+                    type="button"
+                    onClick={signOutUser}
+                    className="w-full py-2 px-3 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-slate-700/50 transition-colors cursor-pointer"
+                  >
+                    ログアウト
+                  </button>
+                )}
+              </div>
+            ) : user ? (
               <div className="space-y-2">
                 <button
+                  type="button"
                   onClick={handleSwitchAccount}
-                  className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all shadow-md active:scale-98 cursor-pointer text-sm"
+                  disabled={isSigningIn}
+                  className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold rounded-xl transition-all shadow-md active:scale-98 cursor-pointer text-sm"
                 >
-                  <ShieldCheck className="w-4 h-4" />
+                  {isSigningIn ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="w-4 h-4" />
+                  )}
                   <span>別のアカウントで管理者ログイン</span>
                 </button>
+                {(authError || isInIframe) && typeof window !== 'undefined' && (
+                  <a
+                    href={window.location.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-slate-700/70 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>別タブ（標準ブラウザ）で開いてログイン</span>
+                  </a>
+                )}
                 <button
+                  type="button"
                   onClick={signOutUser}
                   className="w-full py-2 px-3 text-xs text-slate-400 hover:text-white rounded-lg hover:bg-slate-700/50 transition-colors cursor-pointer"
                 >
@@ -382,16 +510,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToApp }) =
                 </button>
               </div>
             ) : (
-              <button
-                onClick={signInWithGoogle}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all shadow-md active:scale-98 cursor-pointer text-sm"
-              >
-                <ShieldCheck className="w-4 h-4" />
-                <span>Googleアカウントで管理者ログイン</span>
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={signInWithGoogle}
+                  disabled={isSigningIn}
+                  className="w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-bold rounded-xl transition-all shadow-md active:scale-98 cursor-pointer text-sm"
+                >
+                  {isSigningIn ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="w-4 h-4" />
+                  )}
+                  <span>Googleアカウントで管理者ログイン</span>
+                </button>
+                {(authError || isInIframe) && typeof window !== 'undefined' && (
+                  <a
+                    href={window.location.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-slate-700/70 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>別タブ（標準ブラウザ）で開いてログイン</span>
+                  </a>
+                )}
+              </div>
             )}
 
             <button
+              type="button"
               onClick={onBackToApp}
               className="w-full flex items-center justify-center gap-2 pt-2 text-xs text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
             >

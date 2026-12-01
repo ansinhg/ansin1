@@ -76,5 +76,16 @@
 	<array>
 		<string>location</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>jp.ahg.chronolog</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>jp.ahg.chronolog</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

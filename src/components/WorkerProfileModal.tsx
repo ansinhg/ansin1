@@ -1,7 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { X, User, Check, LogIn, LogOut, ShieldCheck, Users, ChevronRight, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  User,
+  Check,
+  LogIn,
+  LogOut,
+  ShieldCheck,
+  Users,
+  ChevronRight,
+  CheckCircle2,
+  AlertCircle,
+  ExternalLink,
+  Loader2,
+} from 'lucide-react';
 import { useAuth, UserProfile } from '../contexts/AuthContext';
 import { ResponsiveModal } from './ui/ResponsiveModal';
+import { isNativeAppPlatform } from '../utils/nativeBackgroundGps';
 
 interface WorkerProfileModalProps {
   isOpen: boolean;
@@ -17,12 +31,16 @@ export const WorkerProfileModal: React.FC<WorkerProfileModalProps> = ({
   const {
     user,
     userProfile,
+    isSigningIn,
+    authError,
     signInWithGoogle,
+    startNativeBrowserAuth,
     signOutUser,
     updateWorkerProfile,
     selectRegisteredWorker,
     registeredWorkers,
   } = useAuth();
+  const isNative = isNativeAppPlatform();
 
   const [activeTab, setActiveTab] = useState<'select' | 'edit'>('select');
   const [name, setName] = useState(userProfile.name || '');
@@ -303,6 +321,13 @@ export const WorkerProfileModal: React.FC<WorkerProfileModalProps> = ({
               Googleアカウントでログインすると、登録された氏名・社員番号を端末キャッシュを使わずに直接引き継いで使用できます。
             </p>
 
+            {authError && (
+              <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-700 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">{authError}</span>
+              </div>
+            )}
+
             {user ? (
               <div className="flex items-center justify-between p-3 bg-blue-50/60 border border-blue-200 rounded-xl">
                 <div className="text-xs truncate">
@@ -324,14 +349,37 @@ export const WorkerProfileModal: React.FC<WorkerProfileModalProps> = ({
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={signInWithGoogle}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold rounded-xl transition-all cursor-pointer border border-blue-200 shadow-2xs"
-              >
-                <LogIn className="w-4 h-4 text-blue-600" />
-                <span>Googleアカウントでログインして登録情報を引き継ぐ</span>
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={signInWithGoogle}
+                  disabled={isSigningIn}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-blue-50 hover:bg-blue-100 disabled:opacity-60 text-blue-900 text-xs font-bold rounded-xl transition-all cursor-pointer border border-blue-200 shadow-2xs"
+                >
+                  {isSigningIn ? (
+                    <Loader2 className="w-4 h-4 text-blue-600 animate-spin" />
+                  ) : isNative ? (
+                    <ExternalLink className="w-4 h-4 text-blue-600" />
+                  ) : (
+                    <LogIn className="w-4 h-4 text-blue-600" />
+                  )}
+                  <span>
+                    {isNative
+                      ? 'ブラウザ (Chrome等) でGoogleログインして引き継ぐ'
+                      : 'Googleアカウントでログインして登録情報を引き継ぐ'}
+                  </span>
+                </button>
+                {isNative && (
+                  <button
+                    type="button"
+                    onClick={() => void startNativeBrowserAuth('dev')}
+                    disabled={isSigningIn}
+                    className="w-full py-1.5 px-3 text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                  >
+                    共有URLが開けない場合は開発用URLで認証
+                  </button>
+                )}
+              </div>
             )}
 
             {onOpenAdmin && (

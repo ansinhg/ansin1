@@ -15,6 +15,7 @@ import { LocationMapModal } from './components/LocationMapModal';
 import { ConfirmDialog, useConfirmDialog } from './components/ConfirmDialog';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { NativeAppGuideModal } from './components/NativeAppGuideModal';
+import { NativeAuthHandoffPage } from './components/NativeAuthHandoffPage';
 import { useViewportBounds } from './hooks/useViewportBounds';
 import { useAuth } from './contexts/AuthContext';
 import {
@@ -59,6 +60,19 @@ const STORAGE_KEYS = {
 };
 
 export default function App() {
+  const nativeAuthState =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('nativeAuthState')
+      : null;
+
+  if (nativeAuthState) {
+    return <NativeAuthHandoffPage nativeAuthState={nativeAuthState} />;
+  }
+
+  return <MainApp />;
+}
+
+function MainApp() {
   // Load initial states from localStorage with automatic merging of new default categories
   const [categories, setCategories] = useState<Category[]>(() => {
     try {
